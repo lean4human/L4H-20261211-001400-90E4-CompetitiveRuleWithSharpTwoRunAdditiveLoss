@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A session $S$ consists of $T\\ge 1$ calls and a schedule-independent list $(a_1,\\ldots,a_{T-1})$ of nonnegative real increments. An arbitrary comparator schedule is a vector $r=(r_1,\\ldots,r_T)\\in\\{0,1\\}^T$ with $r_t=1$ denoting a reset. Define the incoming history $h_t$ and cost by",
+      "id": "nonnegative-session-and-complete-schedule",
+      "lean_fragment": "      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the incoming history $h_t$ and cost by\n\n$$h_1=0,\\qquad h_{t+1}=(1-r_t)h_t+a_t\\quad(1\\le t<T),\\qquad C_r(S)=\\sum_{t=1}^T(h_t+r_tK).$$\n\nEvery call pays the full incoming history, including reset calls and the final call. There is no cost after the last call.",
+      "id": "history-and-call-charges",
+      "lean_fragment": "  let bill := fun (K carry a : ℝ) (reset : Bool) =>\n    carry + a + (if reset then K else 0)\n  let nextCarry := fun (carry a : ℝ) (reset : Bool) =>\n    if reset then 0 else carry + a\n  let sessionCost := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n    bill K 0 0 first +\n      (xs.zip rs).foldr\n        (fun (step : ℝ × Bool) (tail : ℝ → ℝ) (carry : ℝ) =>\n          bill K carry step.1 step.2 + tail (nextCarry carry step.1 step.2))\n        (fun _ : ℝ => 0) 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does there exist a universal real constant $c\\ge 1$ such that for every real reset price $K>0$ one can choose a single deterministic online rule $\\pi_K$ satisfying the following for every finite session $S$ and every comparator schedule $r$ on $S$?",
+      "id": "universal-factor-and-price-dependent-rule",
+      "lean_fragment": "  ∃ c : ℝ, 1 ≤ c ∧ ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On call $t$ the rule sees only the prefix $(a_1,\\ldots,a_{t-1})$, which is empty at the first call. The rule may depend on $K$ and has no advance information about the horizon or the runs.",
+      "id": "prefix-only-actions",
+      "lean_fragment": "  let actions := fun (rule : List ℝ → Bool) (xs : List ℝ) =>\n    List.ofFn fun i : Fin xs.length => rule (xs.take (i.val + 1))\n  let atMostTwoRuns := fun (xs : List ℝ) =>\n    ∃ (a b : ℝ) (m n : ℕ), xs = List.replicate m a ++ List.replicate n b\n  ∃ c : ℝ, 1 ≤ c ∧ ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →\n        let online := sessionCost K xs (rule []) (actions rule xs)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does there exist a universal real constant $c\\ge 1$ such that for every real reset price $K>0$ one can choose a single deterministic online rule $\\pi_K$ satisfying the following for every finite session $S$ and every comparator schedule $r$ on $S$?\n\n$$C_{\\pi_K}(S)\\le c\\,C_r(S),$$",
+      "id": "globally-competitive-cost",
+      "lean_fragment": "  ∃ c : ℝ, 1 ≤ c ∧ ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →\n        let online := sessionCost K xs (rule []) (actions rule xs)\n        let offline := sessionCost K xs first rs\n        online ≤ c * offline ∧ (atMostTwoRuns xs → online ≤ offline + 2 * K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A run is a maximal contiguous block of equal increments. The empty increment list has zero runs, and a list with at most two runs is a concatenation of two constant lists, allowing empty lists and equal rates.",
+      "id": "two-run-domain",
+      "lean_fragment": "  let atMostTwoRuns := fun (xs : List ℝ) =>\n    ∃ (a b : ℝ) (m n : ℕ), xs = List.replicate m a ++ List.replicate n b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and, if the increment sequence of $S$ has at most two runs,\n\n$$C_{\\pi_K}(S)\\le C_r(S)+2K.$$\n\nHere $C_{\\pi_K}(S)$ is the cost of the schedule induced by $\\pi_K$. Because a cost-minimizing comparator exists, requiring both bounds for every comparator is equivalent to requiring them against the optimum with hindsight.",
+      "id": "two-run-additive-loss",
+      "lean_fragment": "  ∃ c : ℝ, 1 ≤ c ∧ ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →\n        let online := sessionCost K xs (rule []) (actions rule xs)\n        let offline := sessionCost K xs first rs\n        online ≤ c * offline ∧ (atMostTwoRuns xs → online ≤ offline + 2 * K)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2e6ed2d6a99628dd77486b2c8d103b943981aab2",
+  "reading": {
+    "en": {
+      "contribution": "The Lean statement gives both guarantees to the same rule using only observed increments. It compares against every complete schedule, which includes a schedule of minimum cost chosen with hindsight.",
+      "credit": "Vasco Schiavo posed the third open question in Section 5.B and established the sharp additive benchmark in Theorems 16 and 18. The linked Trureturing formalization proves that one rule meets both requirements with competitive factor three.",
+      "motivation": "On sessions with at most two constant runs, the best uniform additive loss is twice the reset price. The question asks whether a deterministic rule can attain that bound and keep a constant competitive ratio over arbitrary finite sessions.",
+      "statement": "Does there exist a universal real constant $c\\ge 1$ such that for every real reset price $K>0$ one can choose a single deterministic online rule $\\pi_K$ satisfying the following for every finite session $S$ and every comparator schedule $r$ on $S$?\n\n$$C_{\\pi_K}(S)\\le c\\,C_r(S),$$\n\nand, if the increment sequence of $S$ has at most two runs,\n\n$$C_{\\pi_K}(S)\\le C_r(S)+2K.$$\n\nHere $C_{\\pi_K}(S)$ is the cost of the schedule induced by $\\pi_K$. Because a cost-minimizing comparator exists, requiring both bounds for every comparator is equivalent to requiring them against the optimum with hindsight.",
+      "title": "One competitive rule with sharp additive loss on at most two runs"
+    },
+    "zh": {
+      "contribution": "Lean 命题要求同一个规则仅凭已观察到的增量满足两项保证。比较对象涵盖所有完整调度，其中包括预知全部增量的成本最优调度。",
+      "credit": "Vasco Schiavo 在第 5.B 节提出第三个开放问题，并以定理 16 和 18 确定最优加性损失。所引 Trureturing 形式化证明一个规则能同时实现两项保证，竞争因子为三。",
+      "motivation": "在增量至多分成两个常值段的会话上，最优统一加性损失是重置价格的两倍。此问考察一个确定性规则能否达到这个界，同时对任意有限会话保持常数竞争比。",
+      "statement": "是否存在一个通用实常数 $c\\ge 1$，使得对每个实数重置价格 $K>0$，都可以选定一个确定性在线规则 $\\pi_K$，对任意有限会话 $S$ 及其任意比较调度 $r$ 都满足\n\n$$C_{\\pi_K}(S)\\le c\\,C_r(S),$$\n\n并且当 $S$ 的增量序列至多有两段时，还满足以下不等式吗？\n\n$$C_{\\pi_K}(S)\\le C_r(S)+2K.$$\n\n其中 $C_{\\pi_K}(S)$ 是规则 $\\pi_K$ 诱导的调度成本。由于总存在一个成本最小的比较调度，对所有比较调度要求这两个界，等价于相对于事先知道整个会话的最优调度要求这两个界。",
+      "title": "兼具竞争保证和至多两段最优加性损失的单一规则"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-001400-90E4-CompetitiveRuleWithSharpTwoRunAdditiveLoss",
+  "review_scope": {
+    "boundary_cases": "An empty increment list gives one billed call. A competitive rule must choose no reset on the empty prefix, as seen on a two-call session of zero growth. Empty blocks and equal rates are allowed.",
+    "correspondence": {
+      "conclusion": "For a single rule at each price, the multiplicative bound applies to all sessions and the additive bound of two reset prices applies on sessions with at most two runs.",
+      "correspondence": "The initial bill and the list fold encode the cost sum. Prefix evaluation determines the online actions, and two constant blocks encode the run condition.",
+      "definitions": "Definitions 2 through 4 set the increment runs, incoming history, complete schedule, billed history and reset price, and the observation of increment prefixes.",
+      "hypotheses": "Every session has finite horizon and nonnegative increments. The reset price is positive, and a comparator specifies a decision at every call.",
+      "reviewer": "site-review-s2Vdr0t1ftxOPPSviJca3Tz4CfXOY_WjymdLqbcVc9o",
+      "scope": "This imports the third open question of the fixed preprint, with sharpness credited to its Theorems 16 and 18 and the affirmative joint guarantee credited to the fixed Trureturing theorem.",
+      "source_statement": "Vasco Schiavo asks in the third open question of Section 5.B whether a single deterministic rule can attain the sharp two-run loss and be competitive with a constant factor."
+    },
+    "dependencies": "The paper’s third question uses Definitions 2 through 4 and the at-most-two benchmark from Theorems 16 and 18. The frozen Lean proposition uses Mathlib for reals and lists and defines the model locally.",
+    "domains": "Reset prices, increments and competitive factors are real. Horizons and block lengths are finite natural sizes, and reset choices are Boolean.",
+    "nonvacuity": "Two-call sessions with zero or positive growth and longer sessions with genuine changes exist. Every horizon admits at least one comparator and its finite comparator set has a minimum-cost element.",
+    "preparer": "site-publication-2e6ed2d6a99628dd77486b2c8d103b943981aab2",
+    "reviewer": "site-review-s2Vdr0t1ftxOPPSviJca3Tz4CfXOY_WjymdLqbcVc9o",
+    "source_sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf",
+    "target_digest": "693aae3696a1795543dd3d0c5243382895c6cc0efe5d91220904877838701869"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Vasco Schiavo"
+    ],
+    "locator": "arXiv:2611.06955v1, Section 5.B, third of four open questions, PDF p. 15. Model in Section 2, Definitions 2–4, PDF pp. 3–4.",
+    "path": "README.md",
+    "prior_credit": "Vasco Schiavo posed the question and established the sharp additive benchmark on at most two runs in Theorems 16 and 18. The linked Trureturing development proves the joint guarantee with competitive factor three. / Vasco Schiavo 提出此问，并在定理 16 和 18 中确立至多两段的最优加性界。所引 Trureturing 形式化证明同时实现两项保证，竞争因子为三。",
+    "revision": "2e6ed2d6a99628dd77486b2c8d103b943981aab2",
+    "sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf"
+  },
+  "source_digest": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf",
+  "sources": {
+    "README.md": {
+      "sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let bill := fun (K carry a : ℝ) (reset : Bool) =>\n    carry + a + (if reset then K else 0)\n  let nextCarry := fun (carry a : ℝ) (reset : Bool) =>\n    if reset then 0 else carry + a\n  let sessionCost := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n    bill K 0 0 first +\n      (xs.zip rs).foldr\n        (fun (step : ℝ × Bool) (tail : ℝ → ℝ) (carry : ℝ) =>\n          bill K carry step.1 step.2 + tail (nextCarry carry step.1 step.2))\n        (fun _ : ℝ => 0) 0\n  let actions := fun (rule : List ℝ → Bool) (xs : List ℝ) =>\n    List.ofFn fun i : Fin xs.length => rule (xs.take (i.val + 1))\n  let atMostTwoRuns := fun (xs : List ℝ) =>\n    ∃ (a b : ℝ) (m n : ℕ), xs = List.replicate m a ++ List.replicate n b\n  ∃ c : ℝ, 1 ≤ c ∧ ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (xs : List ℝ), (∀ a ∈ xs, 0 ≤ a) →\n      ∀ (first : Bool) (rs : List Bool), rs.length = xs.length →\n        let online := sessionCost K xs (rule []) (actions rule xs)\n        let offline := sessionCost K xs first rs\n        online ≤ c * offline ∧ (atMostTwoRuns xs → online ≤ offline + 2 * K)\n",
+    "state": "preparing",
+    "target_digest": "693aae3696a1795543dd3d0c5243382895c6cc0efe5d91220904877838701869"
+  },
+  "target_id": "proposition"
+}
