@@ -24,6 +24,30 @@
           "value": "此问考察一个确定性在线规则能否在任意有限会话上保持常数竞争比，同时在至多两段的输入上达到最优加性损失。"
         }
       },
+      "review": {
+        "boundary_cases": "An empty increment list gives one billed call. A competitive rule must choose no reset on the empty prefix, as seen on a two-call session of zero growth. Empty blocks and equal rates are allowed.",
+        "correspondence": {
+          "conclusion": "For a single rule at each price, the multiplicative bound applies to all sessions and the additive bound of two reset prices applies on sessions with at most two runs.",
+          "correspondence": "The initial bill and the list fold encode the cost sum. Prefix evaluation determines the online actions, and two constant blocks encode the run condition.",
+          "definitions": "Definitions 2 through 4 set the increment runs, incoming history, complete schedule, billed history and reset price, and the observation of increment prefixes.",
+          "hypotheses": "Every session has finite horizon and nonnegative increments. The reset price is positive, and a comparator specifies a decision at every call.",
+          "reviewer": "site-review-s2Vdr0t1ftxOPPSviJca3Tz4CfXOY_WjymdLqbcVc9o",
+          "scope": "This imports the third open question of the fixed preprint, with sharpness credited to its Theorems 16 and 18 and the affirmative joint guarantee credited to the fixed Trureturing theorem.",
+          "source_statement": "Vasco Schiavo asks in the third open question of Section 5.B whether a single deterministic rule can attain the sharp two-run loss and be competitive with a constant factor."
+        },
+        "dependencies": "The paper’s third question uses Definitions 2 through 4 and the at-most-two benchmark from Theorems 16 and 18. The frozen Lean proposition uses Mathlib for reals and lists and defines the model locally.",
+        "domains": "Reset prices, increments and competitive factors are real. Horizons and block lengths are finite natural sizes, and reset choices are Boolean.",
+        "evidence": {
+          "audit_sha256": "992d2bde00ec7f5ce8294c49ca2c287b7d2c56967621a454c3f050dbf3a1cd50",
+          "owner_pull_request": 1,
+          "proposal_sha256": "00666f5191104ec7d17e41bf488e2781d724058c9750bb0ee543aa5ca7ab68f9"
+        },
+        "nonvacuity": "Two-call sessions with zero or positive growth and longer sessions with genuine changes exist. Every horizon admits at least one comparator and its finite comparator set has a minimum-cost element.",
+        "preparer": "site-publication-2e6ed2d6a99628dd77486b2c8d103b943981aab2",
+        "reviewer": "site-review-s2Vdr0t1ftxOPPSviJca3Tz4CfXOY_WjymdLqbcVc9o",
+        "source_sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf",
+        "target_digest": "693aae3696a1795543dd3d0c5243382895c6cc0efe5d91220904877838701869"
+      },
       "source": {
         "authors": [
           "Vasco Schiavo"
@@ -34,7 +58,7 @@
         "revision": "2e6ed2d6a99628dd77486b2c8d103b943981aab2",
         "sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "693aae3696a1795543dd3d0c5243382895c6cc0efe5d91220904877838701869"
     }
   }
