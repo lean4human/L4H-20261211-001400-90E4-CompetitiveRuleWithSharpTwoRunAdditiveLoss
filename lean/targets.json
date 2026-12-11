@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-001400-90E4-CompetitiveRuleWithSharpTwoRunAdditiveLoss",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Does there exist a universal real constant $c\\ge 1$ such that for every real reset price $K>0$ one can choose a single deterministic online rule $\\pi_K$ satisfying the following for every finite session $S$ and every comparator schedule $r$ on $S$?\n\n$$C_{\\pi_K}(S)\\le c\\,C_r(S),$$\n\nand, if the increment sequence of $S$ has at most two runs,\n\n$$C_{\\pi_K}(S)\\le C_r(S)+2K.$$\n\nHere $C_{\\pi_K}(S)$ is the cost of the schedule induced by $\\pi_K$. Because a cost-minimizing comparator exists, requiring both bounds for every comparator is equivalent to requiring them against the optimum with hindsight.",
+          "title": "One competitive rule with sharp additive loss on at most two runs",
+          "value": "The question asks whether a deterministic online rule can retain the optimal additive loss on inputs with at most two runs while staying competitive on all finite sessions."
+        },
+        "zh": {
+          "statement": "是否存在一个通用实常数 $c\\ge 1$，使得对每个实数重置价格 $K>0$，都可以选定一个确定性在线规则 $\\pi_K$，对任意有限会话 $S$ 及其任意比较调度 $r$ 都满足\n\n$$C_{\\pi_K}(S)\\le c\\,C_r(S),$$\n\n并且当 $S$ 的增量序列至多有两段时，还满足以下不等式吗？\n\n$$C_{\\pi_K}(S)\\le C_r(S)+2K.$$\n\n其中 $C_{\\pi_K}(S)$ 是规则 $\\pi_K$ 诱导的调度成本。由于总存在一个成本最小的比较调度，对所有比较调度要求这两个界，等价于相对于事先知道整个会话的最优调度要求这两个界。",
+          "title": "兼具竞争保证和至多两段最优加性损失的单一规则",
+          "value": "此问考察一个确定性在线规则能否在任意有限会话上保持常数竞争比，同时在至多两段的输入上达到最优加性损失。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Vasco Schiavo"
+        ],
+        "locator": "arXiv:2611.06955v1, Section 5.B, third of four open questions, PDF p. 15. Model in Section 2, Definitions 2–4, PDF pp. 3–4.",
+        "path": "README.md",
+        "prior_credit": "Vasco Schiavo posed the question and established the sharp additive benchmark on at most two runs in Theorems 16 and 18. The linked Trureturing development proves the joint guarantee with competitive factor three. / Vasco Schiavo 提出此问，并在定理 16 和 18 中确立至多两段的最优加性界。所引 Trureturing 形式化证明同时实现两项保证，竞争因子为三。",
+        "revision": "2e6ed2d6a99628dd77486b2c8d103b943981aab2",
+        "sha256": "2640615e37e76e91015cf4e94db3bee7e7426e73755b80399061fcf2baff3cdf"
+      },
+      "state": "preparing",
+      "target_digest": "693aae3696a1795543dd3d0c5243382895c6cc0efe5d91220904877838701869"
+    }
+  }
 }
